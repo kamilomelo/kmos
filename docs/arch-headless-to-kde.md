@@ -32,12 +32,20 @@ than force it in this VM.
 
 ### Keep the SDDM background after Plasma updates
 
-On an existing KMOS-managed Breeze installation, from a current checkout run:
+On an existing KMOS-managed Breeze installation **without a KMOS checkout**,
+download the standalone repair script to an empty working directory and run it:
 
 ```bash
-./platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh --install
+curl -fL --output ./kmos-sddm-background-maintain.sh \
+  https://raw.githubusercontent.com/kamilomelo/kmos/660c433/platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh
+chmod +x ./kmos-sddm-background-maintain.sh
+./kmos-sddm-background-maintain.sh --install
 ```
 
+With a current checkout, run
+`./platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh --install`
+instead. You do not need to retain either checkout or downloaded copy after
+installation: KMOS installs its own helper and pacman hook on the system.
 The script requests sudo itself, creates the missing `theme.conf.user` with
 `color=#000000` when needed, repairs Breeze's image layer, and installs the
 post-transaction `plasma-desktop` hook. Edit
