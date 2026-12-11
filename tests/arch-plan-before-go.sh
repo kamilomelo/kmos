@@ -59,7 +59,7 @@ mock_setup() {
 (
   mock_setup
   EDIT_PARTITIONS=existing
-  main <<< $'2\nFORMAT'
+  main <<< $'2\n\nFORMAT'
 ) > "$fixture/existing-output" 2>&1
 [[ $(cat "$fixture/order") == $'partitions\nchoices\npreflight\nformat' ]]
 grep -q 'KDE desktop (choose packages)' "$fixture/existing-output"
@@ -91,13 +91,13 @@ grep -q 'Type FORMAT exactly' "$fixture/old-format"
 (
   mock_setup
   KDE_PROFILE=noapps
-  collect_desktop_config <<< $'\n2'
+  collect_desktop_config <<< $'\n2\n'
   [[ "$DESKTOP_CHOICE_MADE" == 1 && "$INSTALL_KDE" == yes && "$INSTALL_KDE_AUR" == no ]]
 ) > "$fixture/noapps-output" 2>&1
 grep -q 'Enter alone does not select KDE' "$fixture/noapps-output"
 (
   mock_setup
-  collect_desktop_config <<< '2'
+  collect_desktop_config <<< $'2\n'
   # shellcheck disable=SC2329 # Must never be called after collecting the choice.
   ask_yes_no() { printf 'Late desktop question after FORMAT.\n' >&2; exit 1; }
   # shellcheck disable=SC2329 # Called by the sourced installer's desktop stage.
@@ -250,7 +250,7 @@ grep -q 'Formatting requires the explicit FORMAT' "$fixture/no-format-token"
   ENABLE_WIFI_AFTER_BOOT=yes
   WIFI_ADAPTER=wlan0 WIFI_SSID=example WIFI_PASSWORD=fixture-secret
   mkdir -p "$WIFI_HANDOFF_DIR" "$MOUNT_POINT"
-  collect_desktop_config <<< '2'
+  collect_desktop_config <<< $'2\n'
   [[ "$WIFI_BACKEND" == networkmanager && " ${BASE_PACKAGES[*]} " == *' wpa_supplicant '* ]]
   arch-chroot() { :; }
   configure_wifi_after_boot

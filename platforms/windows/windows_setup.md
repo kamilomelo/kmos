@@ -191,11 +191,27 @@ if (-not $newName -or $newName -eq $currentName) {
 
 ### Stage Wallpaper
 
+Choose a company for the shared wallpaper and lock-screen image. Press Enter
+for KM-WorKs. This choice is made before registering new-user appearance.
+The matching SVG icons remain in `assets/branding`; Windows system icons are
+not changed.
+
 ```powershell
+while ($true) {
+    $choice = (Read-Host 'Company: 1 KM-WorKs (default), 2 KM-RoBoTa, 3 KM-instructIO').Trim()
+    $brand = $null
+    $brand = switch ($choice) {
+        { $_ -in @('', '1', 'KM-WorKs') } { 'km-works'; break }
+        { $_ -in @('2', 'KM-RoBoTa') } { 'km-robota'; break }
+        { $_ -in @('3', 'KM-instructIO') } { 'km-instructio'; break }
+    }
+    if ($brand) { break }
+    Write-Host 'Choose 1, 2, or 3.'
+}
 $wallpaperDir = Join-Path $env:PUBLIC 'Pictures\kmos'
 $wallpaperPath = Join-Path $wallpaperDir 'kmos-wallpaper.png'
 New-Item -ItemType Directory -Path $wallpaperDir -Force | Out-Null
-Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kamilomelo/kmos/main/platforms/windows/assets/wallpapers/kmos-wallpaper.png' -OutFile $wallpaperPath
+Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/kamilomelo/kmos/main/assets/branding/$brand/wallpaper.png" -OutFile $wallpaperPath -ErrorAction Stop
 ```
 
 Shared wallpaper path:

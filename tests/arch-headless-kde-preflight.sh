@@ -56,6 +56,7 @@ grep -Fq 'Only installed Arch Linux x86_64 is supported' "$fixture/wrong-os"
   package_installed() { return 1; }
   panel_template_available() { :; }
   resolve_kde_packages() { printf 'plasma-desktop\nsddm\nnetworkmanager\n'; }
+  choose_company_brand() { printf 'km-works\n'; }
   require_root() { printf 'root-check\n' >> "$fixture/order"; }
   confirm_install() { printf 'confirm\n' >> "$fixture/order"; }
   mark_upgrade() { printf 'mark-upgrade\n' >> "$fixture/order"; }
@@ -132,6 +133,7 @@ if (
   package_installed() { return 1; }
   panel_template_available() { :; }
   resolve_kde_packages() { printf 'plasma-desktop\n'; }
+  choose_company_brand() { printf 'km-works\n'; }
   require_root() { :; }
   confirm_install() { :; }
   mark_upgrade() { :; }
@@ -157,6 +159,7 @@ if (
   package_installed() { return 1; }
   panel_template_available() { :; }
   resolve_kde_packages() { printf 'plasma-desktop\n'; }
+  choose_company_brand() { printf 'km-works\n'; }
   require_root() { :; }
   confirm_install() { :; }
   mark_upgrade() { :; }

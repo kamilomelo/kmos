@@ -675,7 +675,7 @@ run_kde_post_installer() {
   local fetched_installer="/tmp/kmos-kde-post.sh"
 
   if [[ -f "$local_installer" ]]; then
-    kmos_INSTALL_AUR="$INSTALL_AUR" kmos_AUR_HELPER="$AUR_HELPER" \
+    kmos_INSTALL_AUR="$INSTALL_AUR" kmos_AUR_HELPER="$AUR_HELPER" kmos_KDE_BRAND="${kmos_KDE_BRAND:-km-works}" \
       kmos_KDE_AUR_PACKAGES="${kmos_KDE_AUR_PACKAGES:-}" \
       bash "$local_installer" --target "$MOUNT_POINT" --profile "$KDE_PROFILE"
     return 0
@@ -691,7 +691,7 @@ run_kde_post_installer() {
     die "KDE post installer not found locally and neither curl nor wget is available."
   fi
 
-  kmos_INSTALL_AUR="$INSTALL_AUR" kmos_AUR_HELPER="$AUR_HELPER" bash "$fetched_installer" --target "$MOUNT_POINT" --profile "$KDE_PROFILE"
+  kmos_INSTALL_AUR="$INSTALL_AUR" kmos_AUR_HELPER="$AUR_HELPER" kmos_KDE_BRAND="${kmos_KDE_BRAND:-km-works}" bash "$fetched_installer" --target "$MOUNT_POINT" --profile "$KDE_PROFILE"
 }
 
 main() {

@@ -172,6 +172,7 @@ stage_live_defaults() (
   MOUNT_POINT=/
   KDE_PROFILE="$1"
   stage_repo_assets
+  apply_sddm_defaults
   [[ -e /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc ]] || install_fresh_kmos_panel
   apply_desktop_wallpaper_defaults
   [[ -r "$ASSET_COLOR_SCHEME" ]] || die 'KMOS color scheme missing.'
@@ -202,6 +203,20 @@ confirm_install() {
   printf 'Type INSTALL KDE to continue: ' >&2
   read -r answer </dev/tty || return 1
   [[ "$answer" == 'INSTALL KDE' ]]
+}
+
+choose_company_brand() {
+  local choice
+  while true; do
+    printf 'Company: 1) KM-WorKs (default)  2) KM-RoBoTa  3) KM-instructIO\nChoose [1/2/3]: ' >&2
+    read -r choice </dev/tty || return 1
+    case "$choice" in
+      ''|1) printf 'km-works\n'; return ;;
+      2) printf 'km-robota\n'; return ;;
+      3) printf 'km-instructio\n'; return ;;
+      *) printf 'Choose 1, 2, or 3.\n' >&2 ;;
+    esac
+  done
 }
 
 guided_upgrade_user() {
@@ -302,6 +317,12 @@ install_layer() {
   printf 'KDE profile: %s; packages: %s; AUR: no\n' "$profile" "${#packages[@]}"
   printf 'Active networking stays unchanged; guided mode may offer next-boot NetworkManager staging.\n'
   if [[ "$profile" != custom ]]; then require_root --install --profile "$profile"; fi
+  kmos_KDE_BRAND=$(choose_company_brand) || return 1
+  export kmos_KDE_BRAND
+  [[ -r "$SCRIPT_DIR/../../../../assets/branding/$kmos_KDE_BRAND/wallpaper.png" &&
+     -r "$SCRIPT_DIR/../../../../assets/branding/$kmos_KDE_BRAND/dashboard.svg" ]] || {
+    printf 'Selected company assets are missing; no packages installed.\n' >&2; return 1;
+  }
   if [[ "$profile" == custom ]]; then
     if ((${#SELECTED_KDE_METAPACKAGES[@]} > 0)); then personal_state=ok; fi
     if ((${#EXTRA_KDE_PACKAGES[@]} > 0)); then extras_state=ok; fi

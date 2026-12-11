@@ -85,6 +85,7 @@ grep -Fq 'Invalid repository package: kmos-unknown' "$fixture/invalid-package"
   upgrade_in_progress() { return 1; }
   package_installed() { return 1; }
   panel_template_available() { :; }
+  choose_company_brand() { printf 'km-works\n'; }
   require_root() { [[ "$*" == '--install --select' ]]; }
   guided_upgrade_user() { printf 'fixture-user\n'; }
   select_live_packages() {

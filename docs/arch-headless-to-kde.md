@@ -170,8 +170,9 @@ reboot automatically. The Wi-Fi-only path deliberately loses remote SSH after
 reboot until you connect Wi-Fi again in KDE using a local screen and keyboard;
 it does not read or migrate the old iwd password. If neither path is eligible,
 networking stays under iwd/dhcpcd.
-For a new panel, the Application Dashboard icon uses the SVG data from
-`platforms/archlinux/assets/icons/kmos.ico`, installed as the uniquely named `kmos-dashboard` icon
+For a new panel, choose KM-WorKs (default), KM-RoBoTa or KM-instructIO before
+installation. The Application Dashboard icon uses the chosen
+`assets/branding/<company>/dashboard.svg`, installed as the uniquely named `kmos-dashboard` icon
 in hicolor. It does not overwrite Breeze icons or change existing personal
 panel configurations. An already-configured dashboard must be changed from
 its KDE widget settings if its owner wants the new icon.

@@ -76,6 +76,7 @@ INSTALL_HEADLESS_AUR="no"
 DESKTOP_CHOICE_MADE=0
 AUR_HELPER="${kmos_AUR_HELPER:-paru}"
 KDE_PROFILE="${kmos_KDE_PROFILE:-custom}"
+KDE_BRAND=km-works
 ENABLE_WIFI_AFTER_BOOT="no"
 WIFI_BACKEND="unconfigured"
 WIFI_ADAPTER=""
@@ -1020,6 +1021,21 @@ choose_kde_packages() {
   select_live_packages
 }
 
+select_kde_brand() {
+  local company
+  company=$(prompt_choice 'Choose company branding' KM-WorKs KM-WorKs KM-RoBoTa KM-instructIO) ||
+    die 'Company selection cancelled.'
+  case "$company" in
+    KM-WorKs) KDE_BRAND=km-works ;;
+    KM-RoBoTa) KDE_BRAND=km-robota ;;
+    KM-instructIO) KDE_BRAND=km-instructio ;;
+    *) die "Invalid company selection: $company" ;;
+  esac
+  [[ -r "$SCRIPT_DIR/../../assets/branding/$KDE_BRAND/wallpaper.png" &&
+     -r "$SCRIPT_DIR/../../assets/branding/$KDE_BRAND/dashboard.svg" ]] ||
+    die "Selected company assets are missing."
+}
+
 collect_desktop_config() {
   local choice
   installer_choice_header 'Choose headless or KDE (required, no default)'
@@ -1043,16 +1059,16 @@ collect_desktop_config() {
   done
   DESKTOP_CHOICE_MADE=1
   if [[ "$INSTALL_KDE" == yes ]]; then
+    select_kde_brand
     if [[ "$KDE_PROFILE" == custom ]]; then
       local kde_dir="$SCRIPT_DIR/desktop/kde" pkg
       [[ -r "$kde_dir/kmos-kde-package-select.sh" && -r "$kde_dir/kmos-kde-install.sh" &&
          -r "$kde_dir/kmos-kde-post.sh" &&
-         -r "$SCRIPT_DIR/assets/icons/kmos.ico" &&
          -r "$SCRIPT_DIR/packages/metapackages/kde/base/PKGBUILD" &&
          -r "$SCRIPT_DIR/packages/metapackages/kde/apps/PKGBUILD" &&
          -r "$SCRIPT_DIR/packages/metapackages/desktop-shared/productivity/PKGBUILD" ]] ||
         die 'Complete local KDE sources are required for selection before formatting.'
-      grep -q '<svg' "$SCRIPT_DIR/assets/icons/kmos.ico" ||
+      grep -q '<svg' "$SCRIPT_DIR/../../assets/branding/$KDE_BRAND/dashboard.svg" ||
         die 'KMOS Dashboard SVG icon is invalid; refusing to format.'
       choose_kde_packages || die 'KDE package selection cancelled before formatting.'
       select_kde_aur || die 'AUR selection cancelled before formatting.'
@@ -1142,6 +1158,7 @@ resume_kde() {
   [[ -r "$kde_dir/kmos-kde-install.sh" && -r "$kde_dir/kmos-kde-package-select.sh" ]] \
     || die 'A complete local KDE checkout is required for resume.'
   info 'KDE-only recovery: no disk selection, formatting, base install or bootloader changes.'
+  select_kde_brand
   choose_kde_packages || die 'KDE package selection cancelled; target unchanged.'
   select_kde_aur || die 'AUR selection cancelled; target unchanged.'
   kmos_KDE_METAPACKAGES="${SELECTED_KDE_METAPACKAGES[*]}"
@@ -1212,6 +1229,7 @@ confirm_install_plan() {
   detail "Swap file" "$SWAPFILE_SIZE"
   if [[ "$INSTALL_KDE" == yes ]]; then
     detail "Desktop" "KDE $KDE_PROFILE"
+    detail "Company" "$KDE_BRAND"
     detail "AUR packages" "$INSTALL_KDE_AUR"
     if [[ "$KDE_PROFILE" == custom ]]; then
       detail "KDE groups" "kmos-kde-base kmos-kde-apps kmos-desktop-productivity ${kmos_KDE_METAPACKAGES:-}"
@@ -2393,7 +2411,7 @@ run_kde_installer() {
   local fetched_installer="/tmp/kmos-kde-install.sh"
 
   if [[ -f "$local_installer" ]]; then
-    kmos_KDE_PROFILE="$KDE_PROFILE" kmos_INSTALL_AUR="$INSTALL_KDE_AUR" kmos_AUR_HELPER="$AUR_HELPER" \
+    kmos_KDE_PROFILE="$KDE_PROFILE" kmos_KDE_BRAND="$KDE_BRAND" kmos_INSTALL_AUR="$INSTALL_KDE_AUR" kmos_AUR_HELPER="$AUR_HELPER" \
       kmos_KDE_METAPACKAGES="${kmos_KDE_METAPACKAGES:-}" kmos_KDE_EXTRA_PACKAGES="${kmos_KDE_EXTRA_PACKAGES:-}" \
       kmos_KDE_AUR_PACKAGES="${kmos_KDE_AUR_PACKAGES:-}" \
       bash "$local_installer" --target "$MOUNT_POINT"
@@ -2409,7 +2427,7 @@ run_kde_installer() {
     die "KDE installer not found locally and neither curl nor wget is available."
   fi
 
-  kmos_KDE_PROFILE="$KDE_PROFILE" kmos_INSTALL_AUR="$INSTALL_KDE_AUR" kmos_AUR_HELPER="$AUR_HELPER" bash "$fetched_installer" --target "$MOUNT_POINT"
+  kmos_KDE_PROFILE="$KDE_PROFILE" kmos_KDE_BRAND="$KDE_BRAND" kmos_INSTALL_AUR="$INSTALL_KDE_AUR" kmos_AUR_HELPER="$AUR_HELPER" bash "$fetched_installer" --target "$MOUNT_POINT"
 }
 
 offer_kde_desktop() {

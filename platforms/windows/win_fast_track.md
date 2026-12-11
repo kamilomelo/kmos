@@ -3,11 +3,13 @@
 An **alternative** to pasting each block from [windows_setup.md](windows_setup.md).
 Run the single block below in **local Windows PowerShell (Admin)**, not SSH.
 It checks WinGet and restrictive execution policies before disk or appearance
-changes. After initial disk, name, and optional Lenovo choices, no KMOS prompts
-are expected during installation; vendor installers and network failures can
-still interrupt it.
+changes. After initial company, disk, name, and optional Lenovo choices, no
+KMOS prompts are expected during installation; vendor installers and network
+failures can still interrupt it.
 It retains the optional disk-resize confirmation and prompts before the optional
-Lenovo app. It installs all six Kappa font families (including Kappa Page alpha)
+Lenovo app. KM-WorKs is the default company for wallpaper and lock screen.
+Matching SVG icons are kept as assets; Windows system icons are not changed.
+It installs all six Kappa font families (including Kappa Page alpha)
 and sets one-time, editable Terminal defaults for every account. Do **not** run
 it unattended. A requested installer restart stops the run; sign-out/sign-in
 and any restart for a computer rename happen **after** this block. Save a
@@ -47,6 +49,17 @@ winget --version
 if ($LASTEXITCODE -ne 0) { throw 'WinGet did not start; no setup changes made.' }
 $lenovo = (Get-CimInstance Win32_ComputerSystem).Manufacturer -match 'Lenovo'
 $installLenovo = $lenovo -and (Read-Host 'Install optional Lenovo Commercial Vantage? [y/N]') -eq 'y'
+while ($true) {
+    $choice = (Read-Host 'Company: 1 KM-WorKs (default), 2 KM-RoBoTa, 3 KM-instructIO').Trim()
+    $brand = $null
+    $brand = switch ($choice) {
+        { $_ -in @('', '1', 'KM-WorKs') } { 'km-works'; break }
+        { $_ -in @('2', 'KM-RoBoTa') } { 'km-robota'; break }
+        { $_ -in @('3', 'KM-instructIO') } { 'km-instructio'; break }
+    }
+    if ($brand) { break }
+    Write-Host 'Choose 1, 2, or 3.'
+}
 Write-Host 'PHASE 1: Optional disk resize (defaults to no change)'
 
 function Prompt-YesNo {
@@ -216,7 +229,7 @@ Write-Host 'PHASE 2 / 3: Stage wallpaper'
 $wallpaperDir = Join-Path $env:PUBLIC 'Pictures\kmos'
 $wallpaperPath = Join-Path $wallpaperDir 'kmos-wallpaper.png'
 New-Item -ItemType Directory -Path $wallpaperDir -Force | Out-Null
-Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kamilomelo/kmos/main/platforms/windows/assets/wallpapers/kmos-wallpaper.png' -OutFile $wallpaperPath
+Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/kamilomelo/kmos/main/assets/branding/$brand/wallpaper.png" -OutFile $wallpaperPath -ErrorAction Stop
 
 Write-Host 'PHASE 2 / 4: Current-account wallpaper and dark mode'
 

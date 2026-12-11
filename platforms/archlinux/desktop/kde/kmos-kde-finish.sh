@@ -341,6 +341,10 @@ black_sddm_background() (
 load_finish_assets() {
   # Source only the ISO's individual config writers, never apply_post_tweaks.
   # shellcheck disable=SC1090,SC1091
+  if [[ -z "${kmos_KDE_BRAND:-}" && -r /usr/share/kmos/company ]]; then
+    kmos_KDE_BRAND=$(< /usr/share/kmos/company)
+    export kmos_KDE_BRAND
+  fi
   source "$SCRIPT_DIR/kmos-kde-post.sh"
   MOUNT_POINT=/
 }

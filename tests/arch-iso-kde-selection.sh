@@ -21,13 +21,24 @@ trap 'rm -rf -- "$fixture"' EXIT
   }
   pacman() { [[ "$1" == -Si && "$3" != kwin-x11 ]]; }
   ask_yes_no() { return 1; }
-  collect_desktop_config <<< '2'
+  collect_desktop_config <<< $'2\n'
+  [[ "$KDE_BRAND" == km-works ]]
   [[ "$INSTALL_KDE" == yes && "$INSTALL_KDE_AUR" == yes ]]
   [[ "$kmos_KDE_METAPACKAGES" == kmos-kamilo-productivity && "$kmos_KDE_EXTRA_PACKAGES" == firefox ]]
   [[ "$kmos_KDE_AUR_PACKAGES" == onlyoffice-bin ]]
   [[ "$WIFI_BACKEND" == networkmanager ]]
 ) > "$fixture/planned" 2>&1
 grep -Fq 'KDE desktop (choose packages)' "$fixture/planned"
+
+for entry in 'KM-WorKs km-works' 'KM-RoBoTa km-robota' 'KM-instructIO km-instructio'; do
+  read -r chosen expected <<< "$entry"
+  (
+    source "$base"
+    prompt_choice() { printf '%s\n' "$chosen"; }
+    select_kde_brand
+    [[ "$KDE_BRAND" == "$expected" ]]
+  )
+done
 
 # Exercise the real custom-KDE selector, package check and approval display.
 for helper_choice in direct via-menu; do
@@ -46,7 +57,7 @@ for helper_choice in direct via-menu; do
       fi
     }
     pacman() { :; }
-    collect_desktop_config <<< '2'
+    collect_desktop_config <<< $'2\n'
     [[ $INSTALL_KDE == yes && $INSTALL_KDE_AUR == yes && $AUR_HELPER == yay ]]
     [[ ${#SELECTED_KDE_AUR_PACKAGES[@]} == 0 ]]
     BOOT_MENU_CHOICE_MADE=1
@@ -95,6 +106,7 @@ grep -Fq 'KDE packages unavailable in target repositories: kwin.' "$fixture/miss
     "$MOUNT_POINT/usr/share/kmos/metapackages/nodesktop/PKGBUILD"
   require_root() { :; }
   findmnt() { [[ "$*" == *"$MOUNT_POINT"* ]]; }
+  select_kde_brand() { KDE_BRAND=km-works; }
   choose_kde_packages() { SELECTED_KDE_METAPACKAGES=() EXTRA_KDE_PACKAGES=(); }
   select_kde_aur() { INSTALL_KDE_AUR=no; SELECTED_KDE_AUR_PACKAGES=(); }
   ask_yes_no() { return 0; }
@@ -115,7 +127,7 @@ if (
   }
   select_kde_aur() { INSTALL_KDE_AUR=no; SELECTED_KDE_AUR_PACKAGES=(); }
   pacman() { :; }
-  collect_desktop_config <<< '2'
+  collect_desktop_config <<< $'2\n'
 ) > "$fixture/bad-plan" 2>&1; then
   printf 'Invalid ISO KDE selection passed pre-format checks.\n' >&2; exit 1
 fi

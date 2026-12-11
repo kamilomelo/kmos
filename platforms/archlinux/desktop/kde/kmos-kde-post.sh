@@ -13,7 +13,9 @@ KDE_PROFILE="${kmos_kde_profile:-full}"
 INSTALL_AUR="${kmos_INSTALL_AUR:-yes}"
 AUR_HELPER="${kmos_AUR_HELPER:-paru}"
 REPO_AUR_DIR="$REPO_ROOT/packages/aur"
-ASSET_WALLPAPER="$REPO_ROOT/assets/wallpapers/kmos-wallpaper.png"
+BRAND="${kmos_KDE_BRAND:-km-works}"
+BRAND_ASSETS="$REPO_ROOT/../../assets/branding/$BRAND"
+ASSET_WALLPAPER="$BRAND_ASSETS/wallpaper.png"
 ASSET_COLOR_SCHEME="$REPO_ROOT/assets/color-schemes/kmos.colors"
 ASSET_KONSOLE_COLOR_SCHEME="$REPO_ROOT/assets/konsole/kmos.colorscheme"
 ASSET_KONSOLE_PROFILE="$REPO_ROOT/assets/konsole/kmos.profile"
@@ -22,7 +24,7 @@ ASSET_YAKUAKE_SKIN_DIR="$REPO_ROOT/assets/yakuake/monochrome"
 ASSET_KATE_THEME_AYU="$REPO_ROOT/assets/kate/kmos-ayu.theme"
 ASSET_KATE_THEME_GITHUB="$REPO_ROOT/assets/kate/kmos-github.theme"
 ASSET_AUR_PACKAGE_LIST="$REPO_AUR_DIR/aur-packages.kmos"
-ASSET_DASHBOARD_ICON="$REPO_ROOT/assets/icons/kmos.ico"
+ASSET_DASHBOARD_ICON="$BRAND_ASSETS/dashboard.svg"
 TARGET_WALLPAPER="/opt/kmos/assets/wallpapers/kmos-wallpaper.png"
 TARGET_COLOR_SCHEME="/opt/kmos/assets/color-schemes/kmos.colors"
 TARGET_KONSOLE_COLOR_SCHEME="/opt/kmos/assets/konsole/kmos.colorscheme"
@@ -879,10 +881,14 @@ EOF
 }
 
 stage_repo_assets() {
+  case "$BRAND" in km-works|km-robota|km-instructio) ;; *) die "Unknown company branding: $BRAND" ;; esac
+  [[ -r "$ASSET_WALLPAPER" && -r "$ASSET_DASHBOARD_ICON" ]] || die "Missing $BRAND branding assets."
   if [[ -d "$REPO_ROOT/assets" ]]; then
     install -d -m 0755 "$MOUNT_POINT/opt/kmos/assets"
     cp -a "$REPO_ROOT/assets/." "$MOUNT_POINT/opt/kmos/assets/"
   fi
+  install -Dm0644 "$ASSET_WALLPAPER" "$MOUNT_POINT$TARGET_WALLPAPER"
+  install -Dm0644 /dev/stdin "$MOUNT_POINT/usr/share/kmos/company" <<< "$BRAND"
 
   if [[ -d "$REPO_ROOT/assets/sysmonitor" ]]; then
     install -d -m 0755 "$MOUNT_POINT/usr/share/plasma/plasmoids"
