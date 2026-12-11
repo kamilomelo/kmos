@@ -28,6 +28,10 @@ FocusScope {
         },
         State {
             name: "colorBackground"
+            PropertyChanges {
+                target: sceneColorBackground
+                visible: true
+            }
         }
     ]
 }
@@ -47,12 +51,40 @@ EOF
   grep -Fxq 'color=#000000' "$theme/theme.conf.user"
   grep -Fxq 'background=/opt/kmos/assets/wallpapers/kmos-wallpaper.png' "$theme/theme.conf.user"
   grep -Fxq '                visible: true' "$theme/Background.qml"
-  [[ $(grep -Fc 'visible: true' "$theme/Background.qml") == 2 ]]
+  [[ $(grep -Fc 'visible: true' "$theme/Background.qml") == 3 ]]
   mapfile -t backups < <(find "$MOUNT_POINT/var/backups/kmos/sddm" -type f)
   [[ ${#backups[@]} == 1 && $(stat -c %a "${backups[0]}") == 600 ]]
   cmp -s "$fixture/expected-original" "${backups[0]}"
   apply_sddm_defaults
   [[ $(find "$MOUNT_POINT/var/backups/kmos/sddm" -type f | wc -l) == 1 ]]
+  hook="$MOUNT_POINT/etc/pacman.d/hooks/kmos-sddm-background.hook"
+  helper="$MOUNT_POINT/usr/share/kmos/bin/kmos-sddm-background-maintain.sh"
+  grep -Fxq 'Target = plasma-desktop' "$hook"
+  grep -Fxq 'When = PostTransaction' "$hook"
+  [[ -x $helper && $(stat -c %a "$helper") == 755 ]]
+  "$helper" --help >/dev/null
+  sed -i 's/color=#000000/color=#345678/' "$theme/theme.conf.user"
+  cp "$fixture/expected-original" "$theme/Background.qml"  # Simulate package upgrade.
+  repair_managed_sddm_background "$MOUNT_POINT"
+  grep -Fxq 'color=#345678' "$theme/theme.conf.user"
+  grep -Fxq '                visible: true' "$theme/Background.qml"
+  [[ $(find "$MOUNT_POINT/var/backups/kmos/sddm" -type f | wc -l) == 2 ]]
+  repair_managed_sddm_background "$MOUNT_POINT"
+  [[ $(find "$MOUNT_POINT/var/backups/kmos/sddm" -type f | wc -l) == 2 ]]
+  cp "$fixture/expected-original" "$theme/Background.qml"
+  sed -i 's/Current=breeze/Current=personal/' "$MOUNT_POINT/etc/sddm.conf.d/kmos-theme.conf"
+  if repair_managed_sddm_background "$MOUNT_POINT"; then exit 1; fi
+  cmp -s "$fixture/expected-original" "$theme/Background.qml"
+  sed -i 's/Current=personal/Current=breeze/' "$MOUNT_POINT/etc/sddm.conf.d/kmos-theme.conf"
+  sed -i 's/target: sceneColorBackground/target: unfamiliarBackground/' "$theme/Background.qml"
+  rm "$theme/theme.conf.user"
+  if repair_managed_sddm_background "$MOUNT_POINT"; then exit 1; fi
+  grep -Fq 'target: unfamiliarBackground' "$theme/Background.qml"
+  [[ ! -e "$theme/theme.conf.user" ]]
+  [[ $(find "$MOUNT_POINT/var/backups/kmos/sddm" -type f | wc -l) == 2 ]]
+  printf 'user hook\n' > "$hook"
+  if stage_sddm_update_hook "$MOUNT_POINT" "$repo/platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh"; then exit 1; fi
+  grep -Fxq 'user hook' "$hook"
 ) > "$fixture/new-output" 2>&1
 
 (
@@ -63,6 +95,7 @@ EOF
   sddm_main_config="$fixture/existing/etc/sddm.conf"
   sddm_choice_file="$sddm_config_dir/kmos-theme.conf"
   sddm_backup_dir="$fixture/existing/backups"
+  sddm_root="$fixture/existing"
   sddm_wallpaper=/opt/kmos/assets/wallpapers/kmos-wallpaper.png
   make_breeze "$sddm_breeze_dir"
   mkdir -p "$sddm_config_dir"

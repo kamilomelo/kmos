@@ -14,6 +14,7 @@ KT_ACCENT='38;5;244'
 mode= user= home= backup_stamp= temp= changes=0 skipped=0 backup_bytes=0
 system_backup_root=/var/backups/kmos
 sddm_backup_dir=/var/backups/kmos/sddm
+sddm_root=/
 font_dir=/usr/local/share/fonts/kmos
 local_passwd_file=/etc/passwd
 sddm_breeze_dir=/usr/share/sddm/themes/breeze
@@ -39,8 +40,8 @@ panels, wallpaper choices, networking and packages are not changed. System-wide
 defaults can affect KDE users with no personal override. No automatic reboot.
 --repair-sddm changes only KMOS's managed login-theme choice and adds KMOS
  wallpaper settings when absent. It does not restart SDDM or change user settings.
- --black-sddm-background only reveals the existing black color behind the
- KMOS PNG in managed Breeze; it backs up the original Background.qml.
+ --black-sddm-background reveals the configured color behind the KMOS image
+  in managed Breeze; it backs up the original Background.qml.
 EOF
 }
 
@@ -301,10 +302,10 @@ repair_sddm() (
   if [[ -f $existing_settings && ! -L $existing_settings ]] &&
       grep -Fxq 'type=image' "$existing_settings" &&
       grep -Fxq "background=$sddm_wallpaper" "$existing_settings" &&
-      grep -Fxq 'color=#000000' "$existing_settings"; then
+      grep -Eq '^color=#[[:xdigit:]]{6}([[:xdigit:]]{2})?$' "$existing_settings"; then
     black_sddm_background || return 1
   else
-    printf 'KMOS black image settings are unavailable; existing Breeze background preserved, black not applied.\n' >&2
+    printf 'KMOS image and color settings are unavailable; existing Breeze background preserved.\n' >&2
   fi
   printf 'SDDM now uses packaged Breeze. Changes take effect when the login screen next starts; no sessions were restarted.\n'
 )
@@ -325,8 +326,8 @@ black_sddm_background() (
   [[ -f $settings && ! -L $settings ]] &&
     grep -Fxq 'type=image' "$settings" &&
     grep -Fxq "background=$sddm_wallpaper" "$settings" &&
-    grep -Fxq 'color=#000000' "$settings" || {
-      fail 'The KMOS image and black color are not configured in Breeze; no changes made.'; return 1;
+    grep -Eq '^color=#[[:xdigit:]]{6}([[:xdigit:]]{2})?$' "$settings" || {
+      fail 'The KMOS image and color are not configured in Breeze; no changes made.'; return 1;
     }
   safe_path "$qml" || return 1
   # The post-install writer is self-contained; source it only in this subshell.
@@ -335,7 +336,10 @@ black_sddm_background() (
   patch_breeze_image_background "$sddm_breeze_dir" "$sddm_backup_dir" || {
     fail 'Breeze QML did not match the known image background; background QML unchanged.'; return 1;
   }
-  printf 'SDDM will show black behind the existing PNG at its next login screen; no session restarted.\n'
+  stage_sddm_update_hook "$sddm_root" "$SCRIPT_DIR/kmos-sddm-background-maintain.sh" || {
+    fail 'Existing SDDM update hook/helper differs; review it before continuing.'; return 1;
+  }
+  printf 'SDDM will show its configured color behind the image at its next login screen; future Plasma updates will reapply the guarded change. No session restarted.\n'
 )
 
 load_finish_assets() {

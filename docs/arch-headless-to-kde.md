@@ -21,14 +21,33 @@ needs verification on this older upgraded VM. A **fresh ISO KDE install from
 `main`** was subsequently reported to show the image over black in an isolated
 x86 VM. On an older KMOS-managed Breeze login screen, run
 `./platforms/archlinux/desktop/kde/kmos-kde-finish.sh --black-sddm-background`
-from an updated checkout to reveal that black color behind the existing PNG.
+from an updated checkout to reveal the configured color behind the image.
 The script prompts for sudo, backs up the original QML under
 `/var/backups/kmos/sddm/`, and does not restart SDDM or alter user settings.
-A Breeze package upgrade may replace its QML; recheck the login screen afterward.
-The VM has
-only virtual Ethernet, so KMOS did not stage the Wi-Fi-aware NetworkManager
-handoff; iwd and dhcpcd remained enabled and active. Test that handoff separately
-with a suitable Wi-Fi device rather than force it in this VM.
+It also installs a guarded pacman hook to reapply the change after
+`plasma-desktop` updates. The VM has only virtual Ethernet, so KMOS did not
+stage the Wi-Fi-aware NetworkManager handoff; iwd and dhcpcd remained enabled
+and active. Test that handoff separately with a suitable Wi-Fi device rather
+than force it in this VM.
+
+### Keep the SDDM background after Plasma updates
+
+On an existing KMOS-managed Breeze installation, from a current checkout run:
+
+```bash
+./platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh --install
+```
+
+The script requests sudo itself, creates the missing `theme.conf.user` with
+`color=#000000` when needed, repairs Breeze's image layer, and installs the
+post-transaction `plasma-desktop` hook. Edit
+`/usr/share/sddm/themes/breeze/theme.conf.user` to change `color=#RRGGBB`;
+the hook preserves that choice. It checks the managed theme choice and known
+QML layout, refuses other SDDM theme choices and unfamiliar layouts, and saves
+each changed QML file in `/var/backups/kmos/sddm/`. New KDE installs stage the
+same hook automatically. Neither command restarts SDDM; inspect the next
+login screen to verify the result. If a future Plasma version changes the
+layout, the hook fails safely and reports the need for an updated KMOS repair.
 
 From a current checkout, you can inspect the system with the optional
 read-only check (the guided install also runs this check):

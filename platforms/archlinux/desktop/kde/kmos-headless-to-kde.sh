@@ -292,7 +292,8 @@ install_layer() {
   panel_template_available || {
     printf 'A fresh-user panel template already exists; refusing to replace it.\n' >&2; return 1;
   }
-  [[ -r "$SCRIPT_DIR/kmos-kde-install.sh" && -r "$SCRIPT_DIR/kmos-kde-post.sh" ]] || {
+  [[ -r "$SCRIPT_DIR/kmos-kde-install.sh" && -r "$SCRIPT_DIR/kmos-kde-post.sh" &&
+     -r "$SCRIPT_DIR/kmos-sddm-background-maintain.sh" ]] || {
     printf 'Full local KDE installer sources are required.\n' >&2; return 1;
   }
   # Reject missing local manifests instead of silently pulling main's files.

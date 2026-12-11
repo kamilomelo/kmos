@@ -673,6 +673,7 @@ bootstrap_aur_helper() {
 run_kde_post_installer() {
   local local_installer="$SCRIPT_DIR/kmos-kde-post.sh"
   local fetched_installer="/tmp/kmos-kde-post.sh"
+  local fetched_helper="/tmp/kmos-sddm-background-maintain.sh"
 
   if [[ -f "$local_installer" ]]; then
     kmos_INSTALL_AUR="$INSTALL_AUR" kmos_AUR_HELPER="$AUR_HELPER" kmos_KDE_BRAND="${kmos_KDE_BRAND:-km-works}" \
@@ -685,8 +686,10 @@ run_kde_post_installer() {
 
   if command -v curl >/dev/null 2>&1; then
     curl -fsSL "$KDE_POST_INSTALLER_URL" -o "$fetched_installer" || die "Could not fetch KDE post installer."
+    curl -fsSL "https://raw.githubusercontent.com/kamilomelo/kmos/main/platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh" -o "$fetched_helper" || die "Could not fetch SDDM maintenance helper."
   elif command -v wget >/dev/null 2>&1; then
     wget -qO "$fetched_installer" "$KDE_POST_INSTALLER_URL" || die "Could not fetch KDE post installer."
+    wget -qO "$fetched_helper" "https://raw.githubusercontent.com/kamilomelo/kmos/main/platforms/archlinux/desktop/kde/kmos-sddm-background-maintain.sh" || die "Could not fetch SDDM maintenance helper."
   else
     die "KDE post installer not found locally and neither curl nor wget is available."
   fi

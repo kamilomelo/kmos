@@ -1032,8 +1032,9 @@ select_kde_brand() {
     *) die "Invalid company selection: $company" ;;
   esac
   [[ -r "$SCRIPT_DIR/../../assets/branding/$KDE_BRAND/wallpaper.png" &&
-     -r "$SCRIPT_DIR/../../assets/branding/$KDE_BRAND/dashboard.svg" ]] ||
-    die "Selected company assets are missing."
+     -r "$SCRIPT_DIR/../../assets/branding/$KDE_BRAND/dashboard.svg" &&
+     -r "$SCRIPT_DIR/desktop/kde/kmos-sddm-background-maintain.sh" ]] ||
+    die "Selected company assets or SDDM maintenance helper are missing."
 }
 
 collect_desktop_config() {
